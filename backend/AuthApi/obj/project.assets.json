@@ -8,24 +8,31 @@
     "net10.0": []
   },
   "packageFolders": {
-    "C:\\Users\\Kaitl\\.nuget\\packages\\": {}
+    "C:\\Users\\evanj\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "c:\\Users\\Kaitl\\OneDrive\\Documents\\Classes_2026\\SE1\\SE1Project\\SoftwareEngineeringProject\\backend\\AuthApi\\AuthApi.csproj",
+      "projectUniqueName": "C:\\Users\\evanj\\OneDrive\\Desktop\\SoftwareEngineeringProject\\backend\\AuthApi\\AuthApi.csproj",
       "projectName": "AuthApi",
-      "projectPath": "c:\\Users\\Kaitl\\OneDrive\\Documents\\Classes_2026\\SE1\\SE1Project\\SoftwareEngineeringProject\\backend\\AuthApi\\AuthApi.csproj",
-      "packagesPath": "C:\\Users\\Kaitl\\.nuget\\packages\\",
-      "outputPath": "c:\\Users\\Kaitl\\OneDrive\\Documents\\Classes_2026\\SE1\\SE1Project\\SoftwareEngineeringProject\\backend\\AuthApi\\obj\\",
+      "projectPath": "C:\\Users\\evanj\\OneDrive\\Desktop\\SoftwareEngineeringProject\\backend\\AuthApi\\AuthApi.csproj",
+      "packagesPath": "C:\\Users\\evanj\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\evanj\\OneDrive\\Desktop\\SoftwareEngineeringProject\\backend\\AuthApi\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "C:\\Users\\Kaitl\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\evanj\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -70,7 +77,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

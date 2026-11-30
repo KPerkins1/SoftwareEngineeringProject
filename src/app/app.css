@@ -52,14 +52,12 @@
   font-weight: 700;
 }
 
-.topbar-note,
 .page-footer {
   color: #a9a4af;
   font-size: 11px;
   letter-spacing: 0.04em;
 }
 
-.topbar-divider,
 .footer-divider {
   padding: 0 7px;
   color: #eb78a8;
@@ -562,10 +560,6 @@ form input:focus {
 @media (max-width: 420px) {
   .auth-shell {
     padding: 0 12px;
-  }
-
-  .topbar-note {
-    font-size: 9px;
   }
 
   .form-panel {

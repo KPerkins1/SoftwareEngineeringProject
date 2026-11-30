@@ -1,0 +1,62 @@
+<main class="leaderboard-shell">
+  <header class="leaderboard-topbar">
+    <a class="leaderboard-wordmark" href="/" aria-label="RatCTF home">
+      <span class="leaderboard-mark" aria-hidden="true">R</span>
+      <span>RatCTF</span>
+    </a>
+  </header>
+
+  <section class="leaderboard-panel" aria-labelledby="leaderboard-title">
+    <div class="leaderboard-heading">
+      <div>
+        <h1 id="leaderboard-title">Leaderboard</h1>
+        <p class="leaderboard-description">The sharpest minds in the Undercity, ranked by points earned.</p>
+      </div>
+    </div>
+
+    <div class="leaderboard-table-wrap">
+      @if (loading()) {
+        <p class="leaderboard-status" role="status">Loading leaderboard...</p>
+      } @else if (errorMessage()) {
+        <p class="leaderboard-error" role="alert">{{ errorMessage() }}</p>
+      } @else if (entries().length === 0) {
+        <p class="leaderboard-status" role="status">No scores yet.</p>
+      } @else {
+        <table>
+          <caption>Player standings, ordered by score</caption>
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Operator</th>
+              <th scope="col">Challenges solved</th>
+              <th scope="col">Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of entries(); track entry.userId) {
+              <tr [class.top-rank]="entry.rank <= 3">
+                <td class="rank-cell">
+                  <span [class]="entry.rank === 1 ? 'rank-number first' : 'rank-number'">#{{ entry.rank }}</span>
+                </td>
+                <th class="player-cell" scope="row">
+                  <span class="player-mark" aria-hidden="true">{{ entry.displayName.charAt(0) }}</span>
+                  {{ entry.displayName }}
+                </th>
+                <td>{{ entry.challengesSolved }}</td>
+                <td class="points-cell">{{ entry.points.toLocaleString() }} <span>PTS</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+
+    <p class="leaderboard-note">Standings are sample data for demonstration.</p>
+    <a class="home-link" href="/">Return to home <span aria-hidden="true">&#8594;</span></a>
+  </section>
+
+  <footer class="leaderboard-footer">
+    <span>RATCTF <span>/</span> THE UNDERCITY</span>
+    <span>EST. AFTER MIDNIGHT</span>
+  </footer>
+</main>

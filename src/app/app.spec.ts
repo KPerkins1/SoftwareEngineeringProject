@@ -21,6 +21,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.leaderboard-nav')).toBeNull();
     http.expectOne('http://localhost:5000/api/auth/me').flush({
       id: '1',
       email: 'demo@example.com',
@@ -32,6 +33,9 @@ describe('App', () => {
     // The test starts with a signed-in user and an empty CTF library.
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Capture the flags.');
+    const leaderboardLink = compiled.querySelector<HTMLAnchorElement>('.leaderboard-nav');
+    expect(leaderboardLink?.getAttribute('href')).toBe('/leaderboard');
+    expect(leaderboardLink?.target).toBe('_blank');
 
     const component = fixture.componentInstance as unknown as {
       ctfName: string;

@@ -1,4 +1,10 @@
 import { Routes } from '@angular/router';
+import { App } from './app';
+import { requireAuth } from './auth.guard';
+import { Leaderboard } from './leaderboard';
 
-// The app currently uses one root screen, so no client-side routes are needed yet.
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', component: App, title: 'RatCTF' },
+  { path: 'leaderboard', component: Leaderboard, canActivate: [requireAuth], title: 'Leaderboard | RatCTF' },
+  { path: '**', redirectTo: '' },
+];

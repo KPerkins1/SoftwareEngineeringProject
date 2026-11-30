@@ -42,7 +42,7 @@ interface FlagSubmissionResult {
 // This component handles sign-in and the CTF/challenge screens after sign-in.
 @Component({
   imports: [FormsModule],
-  selector: 'app-root',
+  selector: 'app-home',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })

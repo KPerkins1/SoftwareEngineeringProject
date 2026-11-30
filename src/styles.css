@@ -15,9 +15,39 @@ body {
 	-webkit-font-smoothing: antialiased;
 }
 
+.leaderboard-nav {
+	margin-left: auto;
+	margin-right: 4px;
+	padding: 9px 12px;
+	border: 1px solid #807b85;
+	border-radius: 3px;
+	color: #e9e6eb;
+	font-size: 12px;
+	font-weight: 700;
+	text-decoration: none;
+	transition: background 160ms ease, border-color 160ms ease;
+}
+
+.leaderboard-nav:hover {
+	border-color: #c8c3cd;
+	background: rgb(255 255 255 / 8%);
+}
+
+.leaderboard-nav:focus-visible {
+	outline: 2px solid #e9e6eb;
+	outline-offset: 3px;
+}
+
 button,
 input {
 	font: inherit;
+}
+
+@media (max-width: 420px) {
+	.leaderboard-nav {
+		padding: 8px;
+		font-size: 10px;
+	}
 }
 
 /* Small shared styles for the event and puzzle management controls. */

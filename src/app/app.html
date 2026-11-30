@@ -5,7 +5,11 @@
       <span class="mark" aria-hidden="true">R</span>
       <span>RatCTF</span>
     </a>
-    <span class="topbar-note">CAPTURE THE FLAG <span class="topbar-divider">/</span> SEASON 01</span>
+    @if (user()) {
+      <a class="leaderboard-nav" href="/leaderboard" target="_blank" rel="noopener">
+        Leaderboard <span aria-hidden="true">&#8599;</span>
+      </a>
+    }
   </header>
 
   <section class="auth-layout" aria-label="Account access">

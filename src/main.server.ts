@@ -1,9 +1,9 @@
 import { BootstrapContext, bootstrapApplication } from '@angular/platform-browser';
-import { App } from './app/app';
+import { AppShell } from './app/app-shell';
 import { config } from './app/app.config.server';
 
-// The server version uses the same root component with server-side providers.
+// The server version uses the same routed shell with server-side providers.
 const bootstrap = (context: BootstrapContext) =>
-    bootstrapApplication(App, config, context);
+    bootstrapApplication(AppShell, config, context);
 
 export default bootstrap;

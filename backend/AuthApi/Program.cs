@@ -4,7 +4,6 @@ using AuthApi.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 
-// These settings let the Angular dev server make cookie-based requests to this API.
 const string angularPolicy = "AngularDevelopmentClient";
 const string cookieScheme = CookieAuthenticationDefaults.AuthenticationScheme;
 const string demoPassword = "Password123!";
@@ -42,6 +41,8 @@ demoUser.PasswordHash = new PasswordHasher<DemoUser>()
     .HashPassword(demoUser, demoPassword);
 builder.Services.AddSingleton(demoUser);
 builder.Services.AddSingleton<CtfStore>();
+builder.Services.AddSingleton<ILeaderboardRepository, DemoLeaderboardRepository>();
+builder.Services.AddSingleton<Leaderboard>();
 
 var app = builder.Build();
 app.UseCors(angularPolicy);
@@ -50,5 +51,6 @@ app.UseAuthorization();
 
 app.MapAuthEndpoints();
 app.MapCtfEndpoints();
+app.MapLeaderboardEndpoints();
 
 app.Run();

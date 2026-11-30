@@ -1,7 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
-import { App } from './app/app';
+import { AppShell } from './app/app-shell';
 
-// Start the Angular app in the browser with the providers from appConfig.
-bootstrapApplication(App, appConfig)
+// Start the routed app shell with the providers from appConfig.
+bootstrapApplication(AppShell, appConfig)
   .catch((err) => console.error(err));
