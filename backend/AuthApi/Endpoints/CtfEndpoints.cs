@@ -25,7 +25,7 @@ public static class CtfEndpoints
             var ctf = new CtfEvent(Guid.NewGuid(), name, description, DateTimeOffset.UtcNow);
             store.Add(ctf);
             return Results.Created($"/api/ctfs/{ctf.Id}", ToResponse(ctf, principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty));
-        }).RequireAuthorization();
+        }).RequireAuthorization("CtfManagers");
 
         // Update the event details but leave its puzzles and files alone.
         app.MapPut("/api/ctfs/{id:guid}", (Guid id, CreateCtfRequest request, ClaimsPrincipal principal, CtfStore store) =>
@@ -46,14 +46,14 @@ public static class CtfEndpoints
             ctf.Description = description;
             var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             return Results.Ok(ToResponse(ctf, userId));
-        }).RequireAuthorization();
+        }).RequireAuthorization("CtfManagers");
 
         // Deleting an event also deletes its child puzzles and uploaded files.
         app.MapDelete("/api/ctfs/{id:guid}", (Guid id, CtfStore store) =>
             store.DeleteCtf(id)
                 ? Results.NoContent()
                 : Results.NotFound(new { message = "CTF not found." }))
-            .RequireAuthorization();
+            .RequireAuthorization("CtfManagers");
 
         app.MapPost("/api/ctfs/{id:guid}/challenges", async (Guid id, HttpRequest request, ClaimsPrincipal principal, CtfStore store) =>
         {
@@ -115,7 +115,7 @@ public static class CtfEndpoints
             ctf.Challenges[challenge.Id] = challenge;
             var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             return Results.Created($"/api/ctfs/{id}/challenges/{challenge.Id}", ToChallengeResponse(challenge, userId));
-        }).RequireAuthorization();
+        }).RequireAuthorization("CtfManagers");
 
         // Update puzzle details and optionally replace or remove its attached file.
         app.MapPut("/api/ctfs/{ctfId:guid}/challenges/{challengeId:guid}", async (Guid ctfId, Guid challengeId, HttpRequest request, ClaimsPrincipal principal, CtfStore store) =>
@@ -200,7 +200,7 @@ public static class CtfEndpoints
 
             var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             return Results.Ok(ToChallengeResponse(challenge, userId));
-        }).RequireAuthorization();
+        }).RequireAuthorization("CtfManagers");
 
         // Removing a puzzle also removes its uploaded file from disk.
         app.MapDelete("/api/ctfs/{ctfId:guid}/challenges/{challengeId:guid}", (Guid ctfId, Guid challengeId, CtfStore store) =>
@@ -213,7 +213,7 @@ public static class CtfEndpoints
             return store.DeleteChallenge(ctf, challengeId)
                 ? Results.NoContent()
                 : Results.NotFound(new { message = "Puzzle not found." });
-        }).RequireAuthorization();
+        }).RequireAuthorization("CtfManagers");
 
         app.MapGet("/api/ctfs/{ctfId:guid}/challenges/{challengeId:guid}/file", (Guid ctfId, Guid challengeId, CtfStore store) =>
         {

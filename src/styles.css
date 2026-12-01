@@ -16,7 +16,6 @@ body {
 }
 
 .leaderboard-nav {
-	margin-left: auto;
 	margin-right: 4px;
 	padding: 9px 12px;
 	border: 1px solid #807b85;
@@ -38,6 +37,34 @@ body {
 	outline-offset: 3px;
 }
 
+.signed-in-nav {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.signed-in-nav .leaderboard-nav {
+	margin: 0;
+}
+
+.register-prompt {
+	margin: 20px 0 0;
+	color: #77727d;
+	font-size: 12px;
+	text-align: center;
+}
+
+.register-prompt a {
+	color: #ad376c;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.register-prompt a:hover {
+	text-decoration: underline;
+}
+
 button,
 input {
 	font: inherit;
@@ -48,6 +75,11 @@ input {
 		padding: 8px;
 		font-size: 10px;
 	}
+
+	.signed-in-nav {
+		gap: 5px;
+	}
+
 }
 
 /* Small shared styles for the event and puzzle management controls. */
@@ -65,6 +97,15 @@ input {
 	min-height: 30px;
 	padding: 0 8px;
 	font-size: 10px;
+}
+
+.management-layout.player-layout {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.management-layout.player-layout .events-panel {
+	border-left: 0;
+	padding-left: 0;
 }
 
 /* Give destructive actions a different color so they are easy to notice. */
