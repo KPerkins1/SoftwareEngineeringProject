@@ -1,0 +1,95 @@
+<main class="account-shell">
+  <header class="account-topbar">
+    <a class="account-wordmark" href="/" aria-label="RatCTF home">
+      <span class="account-mark" aria-hidden="true">R</span>
+      <span>RatCTF</span>
+    </a>
+    <nav class="signed-in-nav" aria-label="Section navigation">
+      <a class="leaderboard-nav" href="/leaderboard">Leaderboard</a>
+      <a class="leaderboard-nav" href="/account">Account</a>
+    </nav>
+  </header>
+
+  <section class="account-panel" aria-labelledby="account-title">
+    <p class="account-eyebrow">Operator profile</p>
+    <div class="account-heading-row">
+      <h1 id="account-title">Your account</h1>
+      <button class="account-sign-out" type="button" (click)="logout()" [disabled]="signingOut()">
+        {{ signingOut() ? 'Signing out...' : 'Sign out' }}
+      </button>
+    </div>
+    <p class="account-description">Account details and membership information.</p>
+
+    @if (signOutErrorMessage()) {
+      <p class="account-error" role="alert">{{ signOutErrorMessage() }}</p>
+    }
+
+    @if (loading()) {
+      <p class="account-status" role="status">Loading your account...</p>
+    } @else if (errorMessage()) {
+      <p class="account-error" role="alert">{{ errorMessage() }}</p>
+    } @else if (profile(); as currentProfile) {
+      <dl class="account-details">
+        <div>
+          <dt>Username</dt>
+          <dd>{{ currentProfile.name }}</dd>
+        </div>
+        <div>
+          <dt>Email address</dt>
+          <dd>{{ currentProfile.email }}</dd>
+        </div>
+        <div>
+          <dt>Account type</dt>
+          <dd>{{ currentProfile.role }}</dd>
+        </div>
+        <div>
+          <dt>Member since</dt>
+          <dd>{{ currentProfile.createdAt | date: 'mediumDate' }}</dd>
+        </div>
+      </dl>
+
+      @if (currentProfile.role === 'admin') {
+        <section class="admin-account-panel" aria-labelledby="create-account-heading">
+          <p class="account-eyebrow">Admin tools</p>
+          <h2 id="create-account-heading">Create an elevated account</h2>
+          <p class="account-description">Create an Instructor or Admin account. New public signups remain Players.</p>
+
+          <form class="admin-account-form" (ngSubmit)="createPrivilegedAccount()" #privilegedAccountForm="ngForm">
+            <label for="privileged-username">Username</label>
+            <input id="privileged-username" name="privilegedUsername" type="text" minlength="2" maxlength="40" [(ngModel)]="privilegedUsername" required />
+
+            <label for="privileged-email">Email address</label>
+            <input id="privileged-email" name="privilegedEmail" type="email" maxlength="320" [(ngModel)]="privilegedEmail" required />
+
+            <label for="privileged-password">Temporary password</label>
+            <input id="privileged-password" name="privilegedPassword" type="password" minlength="8" maxlength="128" [(ngModel)]="privilegedPassword" required />
+
+            <label for="privileged-role">Account role</label>
+            <select id="privileged-role" name="privilegedRole" [(ngModel)]="privilegedRole" required>
+              <option value="instructor">Instructor</option>
+              <option value="admin">Admin</option>
+            </select>
+
+            @if (privilegedAccountError()) {
+              <p class="account-error" role="alert">{{ privilegedAccountError() }}</p>
+            }
+            @if (privilegedAccountNotice()) {
+              <p class="account-success" role="status">{{ privilegedAccountNotice() }}</p>
+            }
+
+            <button class="admin-account-submit" type="submit" [disabled]="privilegedAccountForm.invalid || creatingPrivilegedAccount()">
+              {{ creatingPrivilegedAccount() ? 'Creating account...' : 'Create account' }}
+            </button>
+          </form>
+        </section>
+      }
+    }
+
+    <a class="home-link" href="/">Return to home <span aria-hidden="true">&#8594;</span></a>
+  </section>
+
+  <footer class="account-footer">
+    <span>RATCTF <span>/</span> THE UNDERCITY</span>
+    <span>EST. AFTER MIDNIGHT</span>
+  </footer>
+</main>

@@ -26,6 +26,7 @@ describe('App', () => {
       id: '1',
       email: 'demo@example.com',
       name: 'Demo User',
+      role: 'instructor',
     });
     http.expectOne('http://localhost:5000/api/ctfs').flush([]);
     fixture.detectChanges();
@@ -35,7 +36,10 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Capture the flags.');
     const leaderboardLink = compiled.querySelector<HTMLAnchorElement>('.leaderboard-nav');
     expect(leaderboardLink?.getAttribute('href')).toBe('/leaderboard');
-    expect(leaderboardLink?.target).toBe('_blank');
+    expect(leaderboardLink?.target).toBe('');
+    expect(leaderboardLink?.textContent?.trim()).toBe('Leaderboard');
+    expect(compiled.querySelector('.signed-in-nav a[href="/account"]')?.textContent?.trim()).toBe('Account');
+    expect(compiled.querySelector('.dashboard-heading .sign-out-button')).toBeNull();
 
     const component = fixture.componentInstance as unknown as {
       ctfName: string;
@@ -174,6 +178,46 @@ describe('App', () => {
     deleteCtfRequest.flush(null, { status: 204, statusText: 'No Content' });
     fixture.detectChanges();
     expect(compiled.querySelector('.event-item')).toBeNull();
+    http.verify();
+  });
+
+  it('lets players view and solve CTFs without seeing organizer tools', async () => {
+    const fixture = TestBed.createComponent(App);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('http://localhost:5000/api/auth/me').flush({
+      id: '2',
+      email: 'player@example.com',
+      name: 'Player One',
+      role: 'player',
+    });
+    http.expectOne('http://localhost:5000/api/ctfs').flush([
+      {
+        id: 'ctf-1',
+        name: 'Night Shift',
+        description: '',
+        createdAt: '2026-12-01T00:00:00Z',
+        challenges: [
+          {
+            id: 'challenge-1',
+            name: 'Hidden Signal',
+            description: 'Decode the signal.',
+            points: 100,
+            fileName: null,
+            fileSize: null,
+            isSolved: false,
+          },
+        ],
+      },
+    ]);
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.create-panel')).toBeNull();
+    expect(page.querySelector('.challenge-create')).toBeNull();
+    expect(page.querySelector('.event-tools button')).toBeNull();
+    expect(page.querySelector('.challenge-tools button')).toBeNull();
+    expect(page.querySelector('.flag-form')).not.toBeNull();
     http.verify();
   });
 });

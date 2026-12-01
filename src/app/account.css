@@ -1,0 +1,309 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.account-shell {
+  min-height: 100dvh;
+  padding: 0 6.2vw;
+  display: flex;
+  flex-direction: column;
+  background-color: #242228;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 2%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 2%) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 30%, #37333c, #242228 68%);
+  background-size: 32px 32px, 32px 32px, auto;
+  color: #e9e6eb;
+}
+
+.account-topbar,
+.account-footer {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.account-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #f0edf1;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.account-mark {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ed80ae;
+  border-radius: 4px;
+  color: #f08ab5;
+  font-family: 'Aptos Mono', Consolas, monospace;
+}
+
+.account-panel {
+  width: min(100%, 760px);
+  margin: auto;
+  padding: clamp(30px, 6vw, 60px);
+  border: 1px solid #4b4650;
+  border-radius: 5px;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 46%), transparent 54%),
+    #dedbe1;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 28%);
+  color: #242228;
+  animation: account-arrive 500ms ease both;
+}
+
+.account-eyebrow {
+  margin: 0 0 14px;
+  color: #cf4f87;
+  font-family: 'Aptos Mono', Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.account-panel h1 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(36px, 6vw, 52px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.account-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.account-sign-out {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #c8c3cd;
+  border-radius: 3px;
+  background: transparent;
+  color: #3b3740;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.account-sign-out:hover:not(:disabled) {
+  border-color: #9c96a2;
+  background: rgb(36 34 40 / 4%);
+}
+
+.account-sign-out:focus-visible {
+  outline: 2px solid #c7447e;
+  outline-offset: 3px;
+}
+
+.account-sign-out:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.account-description {
+  margin: 12px 0 28px;
+  color: #77727d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.account-details {
+  margin: 0;
+  border-top: 1px solid #c6c1cb;
+}
+
+.account-details div {
+  padding: 16px 2px;
+  display: grid;
+  grid-template-columns: minmax(130px, 0.65fr) minmax(0, 1fr);
+  gap: 16px;
+  border-bottom: 1px solid #c6c1cb;
+}
+
+.account-details dt {
+  color: #77727d;
+  font-family: 'Aptos Mono', Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.account-details dd {
+  margin: 0;
+  color: #29262d;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.admin-account-panel {
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 1px solid #c6c1cb;
+}
+
+.admin-account-panel .account-eyebrow {
+  margin-bottom: 10px;
+}
+
+.admin-account-panel h2 {
+  margin: 0;
+  color: #242228;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.admin-account-panel .account-description {
+  margin-bottom: 20px;
+}
+
+.admin-account-form label {
+  display: block;
+  margin: 12px 0 7px;
+  color: #3b3740;
+  font-family: 'Aptos Mono', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-account-form input,
+.admin-account-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid #c8c3cd;
+  border-radius: 3px;
+  outline: none;
+  background: #f1eff2;
+  color: #242228;
+  font: inherit;
+  font-size: 12px;
+}
+
+.admin-account-form input:focus,
+.admin-account-form select:focus {
+  border-color: #c7447e;
+  box-shadow: 0 0 0 3px rgb(199 68 126 / 14%);
+}
+
+.admin-account-form .account-error,
+.admin-account-form .account-success {
+  margin: 13px 0 0;
+}
+
+.account-success {
+  color: #39704b;
+  font-size: 12px;
+}
+
+.admin-account-submit {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 18px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 3px;
+  background: #c7447e;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-account-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.account-status,
+.account-error {
+  margin: 0;
+  padding: 20px 0;
+  color: #77727d;
+  font-size: 13px;
+}
+
+.account-error {
+  color: #a52e62;
+}
+
+.home-link {
+  margin-top: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ad376c;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home-link:hover {
+  text-decoration: underline;
+}
+
+.account-footer {
+  min-height: 55px;
+  margin-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 14%);
+  color: #a9a4af;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.account-footer span span {
+  padding: 0 7px;
+  color: #eb78a8;
+}
+
+@keyframes account-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .account-shell {
+    padding: 0 16px;
+  }
+
+  .account-panel {
+    padding: 30px 22px;
+  }
+
+  .account-heading-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .account-details div {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-panel {
+    animation: none;
+  }
+}

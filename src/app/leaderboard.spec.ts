@@ -32,6 +32,8 @@ describe('Leaderboard', () => {
 
     const rows = fixture.nativeElement.querySelectorAll('tbody tr') as NodeListOf<HTMLTableRowElement>;
     expect(rows).toHaveLength(5);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.signed-in-nav a[href="/account"]')?.textContent?.trim())
+      .toBe('Account');
     expect(fixture.nativeElement.textContent).not.toContain('Season 01');
     expect(fixture.nativeElement.textContent).not.toContain('DEMO DATA');
     expect(rows[0].textContent).toContain('Evan');

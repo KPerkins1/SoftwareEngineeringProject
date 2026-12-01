@@ -7,6 +7,7 @@ interface CurrentUser {
   id: string;
   email: string;
   name: string;
+  role: string;
 }
 
 interface PuzzleFile {
@@ -83,6 +84,11 @@ export class App {
   protected editChallengeFlag = '';
   protected editChallengePoints = 100;
   protected removeChallengeFile = false;
+
+  protected canManageCtfs(): boolean {
+    const role = this.user()?.role;
+    return role === 'admin' || role === 'instructor';
+  }
 
   // Copy the current event values into the edit form before showing it.
   protected startEditCtf(ctf: CtfEvent): void {
@@ -259,24 +265,6 @@ export class App {
         },
         error: () => {
           this.errorMessage.set('That email and password did not match.');
-          this.busy.set(false);
-        },
-      });
-  }
-
-  protected logout(): void {
-    this.busy.set(true);
-    this.http
-      .post(`${this.apiUrl}/auth/logout`, {}, { withCredentials: true })
-      .subscribe({
-        next: () => {
-          // Clear local event data so it is not shown after signing out.
-          this.user.set(null);
-          this.ctfs.set([]);
-          this.busy.set(false);
-        },
-        error: () => {
-          this.errorMessage.set('Could not sign out. Please try again.');
           this.busy.set(false);
         },
       });
