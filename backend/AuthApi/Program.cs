@@ -1,8 +1,10 @@
 using AuthApi.Endpoints;
 using AuthApi.Models;
+using AuthApi.Data;
 using AuthApi.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 const string angularPolicy = "AngularDevelopmentClient";
 const string cookieScheme = CookieAuthenticationDefaults.AuthenticationScheme;
@@ -43,6 +45,8 @@ builder.Services.AddSingleton(demoUser);
 builder.Services.AddSingleton<CtfStore>();
 builder.Services.AddSingleton<ILeaderboardRepository, DemoLeaderboardRepository>();
 builder.Services.AddSingleton<Leaderboard>();
+
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite("Data Source=ctf.db").UseSnakeCaseNamingConvention());
 
 var app = builder.Build();
 app.UseCors(angularPolicy);
