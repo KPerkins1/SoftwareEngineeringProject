@@ -43,6 +43,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("CtfManagers", policy => policy.RequireRole("instructor", "admin"));
 });
 builder.Services.AddSingleton<CtfStore>();
+builder.Services.AddScoped<CtfScoreService>();
 builder.Services.AddScoped<ILeaderboardRepository, DatabaseLeaderboardRepository>();
 builder.Services.AddScoped<Leaderboard>();
 
