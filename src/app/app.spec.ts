@@ -17,6 +17,149 @@ describe('App', () => {
       .compileComponents();
   });
 
+  it('creates a CTF event from trimmed form values', () => {
+    const fixture = TestBed.createComponent(App);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('http://localhost:5000/api/auth/me').flush({
+      id: 'instructor-id',
+      email: 'organizer@example.com',
+      name: 'Organizer',
+      role: 'instructor',
+    });
+    http.expectOne('http://localhost:5000/api/ctfs').flush([]);
+
+    const component = fixture.componentInstance as unknown as {
+      ctfName: string;
+      ctfDescription: string;
+      createCtf: () => void;
+    };
+    component.ctfName = '  Night Shift  ';
+    component.ctfDescription = '  Capture the hidden signal.  ';
+    component.createCtf();
+
+    const request = http.expectOne('http://localhost:5000/api/ctfs');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.withCredentials).toBe(true);
+    expect(request.request.body).toEqual({
+      name: 'Night Shift',
+      description: 'Capture the hidden signal.',
+    });
+    request.flush({
+      id: 'ctf-night-shift',
+      name: 'Night Shift',
+      description: 'Capture the hidden signal.',
+      createdAt: '2026-12-01T00:00:00Z',
+      challenges: [],
+    });
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.event-item h3')?.textContent).toContain('Night Shift');
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('CTF created.');
+    http.verify();
+  });
+
+  it('uploads a puzzle file with its CTF challenge details', () => {
+    const fixture = TestBed.createComponent(App);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('http://localhost:5000/api/auth/me').flush({
+      id: 'instructor-id',
+      email: 'organizer@example.com',
+      name: 'Organizer',
+      role: 'instructor',
+    });
+    http.expectOne('http://localhost:5000/api/ctfs').flush([{
+      id: 'ctf-night-shift',
+      name: 'Night Shift',
+      description: '',
+      createdAt: '2026-12-01T00:00:00Z',
+      challenges: [],
+    }]);
+
+    const component = fixture.componentInstance as unknown as {
+      challengeNames: Record<string, string>;
+      challengeDescriptions: Record<string, string>;
+      challengeFlags: Record<string, string>;
+      challengePoints: Record<string, number>;
+      createChallenge: (ctfId: string, file: File | undefined) => void;
+    };
+    component.challengeNames['ctf-night-shift'] = 'Hidden Signal';
+    component.challengeDescriptions['ctf-night-shift'] = 'Decode the attached transmission.';
+    component.challengeFlags['ctf-night-shift'] = 'FLAG{signal_found}';
+    component.challengePoints['ctf-night-shift'] = 250;
+    const file = new File(['encoded puzzle'], 'signal.txt', { type: 'text/plain' });
+    component.createChallenge('ctf-night-shift', file);
+
+    const request = http.expectOne('http://localhost:5000/api/ctfs/ctf-night-shift/challenges');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.withCredentials).toBe(true);
+    const body = request.request.body as FormData;
+    expect(body.get('name')).toBe('Hidden Signal');
+    expect(body.get('description')).toBe('Decode the attached transmission.');
+    expect(body.get('flag')).toBe('FLAG{signal_found}');
+    expect(body.get('points')).toBe('250');
+    expect((body.get('file') as File).name).toBe('signal.txt');
+    request.flush({
+      id: 'challenge-signal',
+      name: 'Hidden Signal',
+      description: 'Decode the attached transmission.',
+      points: 250,
+      fileName: 'signal.txt',
+      fileSize: file.size,
+      isSolved: false,
+    });
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.challenge-card h4')?.textContent).toContain('Hidden Signal');
+    expect(page.querySelector('.success-message')?.textContent).toContain('Puzzle published with signal.txt');
+    http.verify();
+  });
+
+  it('rejects puzzle files larger than 25 MB without sending an upload request', () => {
+    const fixture = TestBed.createComponent(App);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('http://localhost:5000/api/auth/me').flush({
+      id: 'instructor-id',
+      email: 'organizer@example.com',
+      name: 'Organizer',
+      role: 'instructor',
+    });
+    http.expectOne('http://localhost:5000/api/ctfs').flush([{
+      id: 'ctf-night-shift',
+      name: 'Night Shift',
+      description: '',
+      createdAt: '2026-12-01T00:00:00Z',
+      challenges: [],
+    }]);
+
+    const component = fixture.componentInstance as unknown as {
+      challengeNames: Record<string, string>;
+      challengeDescriptions: Record<string, string>;
+      challengeFlags: Record<string, string>;
+      challengePoints: Record<string, number>;
+      createChallenge: (ctfId: string, file: File | undefined) => void;
+    };
+    component.challengeNames['ctf-night-shift'] = 'Hidden Signal';
+    component.challengeDescriptions['ctf-night-shift'] = 'Decode the transmission.';
+    component.challengeFlags['ctf-night-shift'] = 'FLAG{signal_found}';
+    component.challengePoints['ctf-night-shift'] = 250;
+    const oversizedFile = {
+      name: 'large-signal.zip',
+      size: 25 * 1024 * 1024 + 1,
+    } as unknown as File;
+    component.createChallenge('ctf-night-shift', oversizedFile);
+    fixture.detectChanges();
+
+    expect(http.match('http://localhost:5000/api/ctfs/ctf-night-shift/challenges')).toHaveLength(0);
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent)
+      .toContain('Puzzle files must be 25 MB or smaller.');
+    http.verify();
+  });
+
   it('publishes a puzzle and checks submitted flags', async () => {
     const fixture = TestBed.createComponent(App);
     const http = TestBed.inject(HttpTestingController);
