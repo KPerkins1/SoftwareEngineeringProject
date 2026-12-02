@@ -51,6 +51,42 @@ describe('Account', () => {
     http.verify();
   });
 
+  it('shows an error and re-enables sign out when the request fails', async () => {
+    await TestBed.configureTestingModule({
+      imports: [Account],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: '', children: [] }]),
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(Account);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('http://localhost:5000/api/auth/me').flush({
+      id: 'user-id',
+      email: 'owl@example.com',
+      name: 'Night Owl',
+      role: 'player',
+      createdAt: '2026-12-01T00:00:00Z',
+    });
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLButtonElement>('.account-sign-out')?.click();
+    http.expectOne('http://localhost:5000/api/auth/logout').flush(
+      { message: 'Unavailable' },
+      { status: 500, statusText: 'Server Error' },
+    );
+    fixture.detectChanges();
+
+    expect(page.querySelector('[role="alert"]')?.textContent)
+      .toContain('Could not sign out. Please try again.');
+    expect(page.querySelector<HTMLButtonElement>('.account-sign-out')?.disabled).toBe(false);
+    http.verify();
+  });
+
   it('allows admins to create instructor and admin accounts', async () => {
     await TestBed.configureTestingModule({
       imports: [Account],
