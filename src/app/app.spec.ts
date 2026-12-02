@@ -17,6 +17,77 @@ describe('App', () => {
       .compileComponents();
   });
 
+  it('signs in and loads the CTF library', () => {
+    const fixture = TestBed.createComponent(App);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+
+    http.expectOne('http://localhost:5000/api/auth/me').flush(
+      { message: 'Unauthorized' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+
+    const component = fixture.componentInstance as unknown as {
+      email: string;
+      password: string;
+      login: () => void;
+    };
+    component.email = 'player@example.com';
+    component.password = 'correct-password';
+    component.login();
+
+    const loginRequest = http.expectOne('http://localhost:5000/api/auth/login');
+    expect(loginRequest.request.method).toBe('POST');
+    expect(loginRequest.request.withCredentials).toBe(true);
+    expect(loginRequest.request.body).toEqual({
+      email: 'player@example.com',
+      password: 'correct-password',
+    });
+    loginRequest.flush({
+      id: 'player-id',
+      email: 'player@example.com',
+      name: 'Player One',
+      role: 'player',
+    });
+
+    http.expectOne('http://localhost:5000/api/ctfs').flush([]);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent)
+      .toContain('Capture the flags.');
+    http.verify();
+  });
+
+  it('shows an error when sign-in credentials are rejected', () => {
+    const fixture = TestBed.createComponent(App);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+
+    http.expectOne('http://localhost:5000/api/auth/me').flush(
+      { message: 'Unauthorized' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+
+    const component = fixture.componentInstance as unknown as {
+      email: string;
+      password: string;
+      login: () => void;
+    };
+    component.email = 'player@example.com';
+    component.password = 'wrong-password';
+    component.login();
+
+    http.expectOne('http://localhost:5000/api/auth/login').flush(
+      { message: 'Unauthorized' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent)
+      .toContain('That email and password did not match.');
+    http.verify();
+  });
+
   it('publishes a puzzle and checks submitted flags', async () => {
     const fixture = TestBed.createComponent(App);
     const http = TestBed.inject(HttpTestingController);
