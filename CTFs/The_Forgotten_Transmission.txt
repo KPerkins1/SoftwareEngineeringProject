@@ -1,0 +1,23 @@
+The Forgotten Transmission
+
+Description
+
+An intercepted transmission was recovered from an abandoned server.
+
+The only surviving message is:
+
+text
+}kwxuw_hkw_odhyhu_vshwv_hhukw{jdoi
+
+
+A note was found beside the transmission:
+
+"The key is hidden in plain sight. Three steps forward, then the truth runs backward."
+
+Can you recover the original message?
+
+Objective
+
+Decode the transmission and submit the flag in the format:
+
+flag{...}
