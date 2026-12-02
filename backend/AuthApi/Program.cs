@@ -43,8 +43,8 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("CtfManagers", policy => policy.RequireRole("instructor", "admin"));
 });
 builder.Services.AddSingleton<CtfStore>();
-builder.Services.AddSingleton<ILeaderboardRepository, DemoLeaderboardRepository>();
-builder.Services.AddSingleton<Leaderboard>();
+builder.Services.AddScoped<ILeaderboardRepository, DatabaseLeaderboardRepository>();
+builder.Services.AddScoped<Leaderboard>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite("Data Source=ctf.db").UseSnakeCaseNamingConvention());
 
