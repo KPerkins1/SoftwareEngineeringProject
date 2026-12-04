@@ -6,9 +6,12 @@
       <span>RatCTF</span>
     </a>
     @if (user()) {
-      <a class="leaderboard-nav" href="/leaderboard" target="_blank" rel="noopener">
-        Leaderboard <span aria-hidden="true">&#8599;</span>
-      </a>
+      <nav class="signed-in-nav" aria-label="Section navigation">
+        <a class="leaderboard-nav" href="/leaderboard">
+          Leaderboard
+        </a>
+        <a class="leaderboard-nav" href="/account">Account</a>
+      </nav>
     }
   </header>
 
@@ -25,9 +28,6 @@
               <h1>Capture the flags.</h1>
               <p class="dashboard-description">Welcome, {{ currentUser.name }}. Create an event, publish puzzles, and solve them with flags.</p>
             </div>
-            <button class="sign-out-button" type="button" (click)="logout()" [disabled]="busy()" aria-label="Sign out">
-              Sign out <span aria-hidden="true">&#8599;</span>
-            </button>
           </div>
 
           @if (errorMessage()) {
@@ -37,23 +37,25 @@
             <p class="success-message dashboard-message" role="status">{{ noticeMessage() }}</p>
           }
 
-          <div class="management-layout">
-            <section class="create-panel" aria-labelledby="create-heading">
-              <p class="eyebrow">01 / New event</p>
-              <h2 id="create-heading">Create a CTF</h2>
-              <form (ngSubmit)="createCtf()" #ctfForm="ngForm">
-                <label for="ctf-name">Event name</label>
-                <input id="ctf-name" name="ctfName" type="text" maxlength="100" [(ngModel)]="ctfName" required />
+          <div class="management-layout" [class.player-layout]="!canManageCtfs()">
+            @if (canManageCtfs()) {
+              <section class="create-panel" aria-labelledby="create-heading">
+                <p class="eyebrow">01 / New event</p>
+                <h2 id="create-heading">Create a CTF</h2>
+                <form (ngSubmit)="createCtf()" #ctfForm="ngForm">
+                  <label for="ctf-name">Event name</label>
+                  <input id="ctf-name" name="ctfName" type="text" maxlength="100" [(ngModel)]="ctfName" required />
 
-                <label for="ctf-description">Description <span class="optional-label">OPTIONAL</span></label>
-                <textarea id="ctf-description" name="ctfDescription" rows="4" maxlength="1000" [(ngModel)]="ctfDescription"></textarea>
+                  <label for="ctf-description">Description <span class="optional-label">OPTIONAL</span></label>
+                  <textarea id="ctf-description" name="ctfDescription" rows="4" maxlength="1000" [(ngModel)]="ctfDescription"></textarea>
 
-                <button class="primary-button" type="submit" [disabled]="ctfForm.invalid || busy()">
-                  {{ busy() ? 'Creating...' : 'Create event' }}
-                  <span aria-hidden="true">&#8594;</span>
-                </button>
-              </form>
-            </section>
+                  <button class="primary-button" type="submit" [disabled]="ctfForm.invalid || busy()">
+                    {{ busy() ? 'Creating...' : 'Create event' }}
+                    <span aria-hidden="true">&#8594;</span>
+                  </button>
+                </form>
+              </section>
+            }
 
             <section class="events-panel" aria-labelledby="events-heading">
               <div class="events-heading">
@@ -74,7 +76,7 @@
                   @for (ctf of ctfs(); track ctf.id) {
                     <article class="event-item">
                       <!-- Show either the event details or its edit form, but not both. -->
-                      @if (editingCtfId() === ctf.id) {
+                      @if (canManageCtfs() && editingCtfId() === ctf.id) {
                         <form class="edit-form" (ngSubmit)="saveCtf(ctf.id)" #editCtfForm="ngForm">
                           <label [for]="'edit-ctf-name-' + ctf.id">Event name</label>
                           <input [id]="'edit-ctf-name-' + ctf.id" [name]="'edit-ctf-name-' + ctf.id" type="text" maxlength="100" [(ngModel)]="editCtfName" required />
@@ -94,8 +96,10 @@
                           <div class="event-tools">
                             <span>{{ ctf.challenges.length }} puzzles</span>
                             <!-- Keep event actions beside the event name. -->
-                            <button class="management-button sign-out-button" type="button" (click)="startEditCtf(ctf)" [disabled]="busy()" [attr.aria-label]="'Edit ' + ctf.name">Edit</button>
-                            <button class="management-button sign-out-button danger-button" type="button" (click)="deleteCtf(ctf)" [disabled]="busy()" [attr.aria-label]="'Delete ' + ctf.name">Delete</button>
+                            @if (canManageCtfs()) {
+                              <button class="management-button sign-out-button" type="button" (click)="startEditCtf(ctf)" [disabled]="busy()" [attr.aria-label]="'Edit ' + ctf.name">Edit</button>
+                              <button class="management-button sign-out-button danger-button" type="button" (click)="deleteCtf(ctf)" [disabled]="busy()" [attr.aria-label]="'Delete ' + ctf.name">Delete</button>
+                            }
                           </div>
                         </div>
                       }
@@ -105,7 +109,7 @@
                           @for (challenge of ctf.challenges; track challenge.id) {
                             <article class="challenge-card">
                               <!-- The edit form lets an organizer change puzzle details and its optional file. -->
-                              @if (editingChallengeId() === challenge.id && editChallengeCtfId === ctf.id) {
+                              @if (canManageCtfs() && editingChallengeId() === challenge.id && editChallengeCtfId === ctf.id) {
                                 <form class="edit-form challenge-create" (ngSubmit)="saveChallenge(ctf.id, challenge.id, editPuzzleFile.files?.[0])" #editPuzzleForm="ngForm">
                                   <h4>Edit puzzle</h4>
                                   <label [for]="'edit-puzzle-name-' + challenge.id">Puzzle name</label>
@@ -142,8 +146,10 @@
                                   <div class="challenge-tools">
                                     <span>{{ challenge.points }} pts</span>
                                     <!-- Keep puzzle actions beside that puzzle's title. -->
-                                    <button class="management-button sign-out-button" type="button" (click)="startEditChallenge(ctf.id, challenge)" [disabled]="busy()" [attr.aria-label]="'Edit ' + challenge.name">Edit</button>
-                                    <button class="management-button sign-out-button danger-button" type="button" (click)="deleteChallenge(ctf.id, challenge)" [disabled]="busy()" [attr.aria-label]="'Delete ' + challenge.name">Delete</button>
+                                    @if (canManageCtfs()) {
+                                      <button class="management-button sign-out-button" type="button" (click)="startEditChallenge(ctf.id, challenge)" [disabled]="busy()" [attr.aria-label]="'Edit ' + challenge.name">Edit</button>
+                                      <button class="management-button sign-out-button danger-button" type="button" (click)="deleteChallenge(ctf.id, challenge)" [disabled]="busy()" [attr.aria-label]="'Delete ' + challenge.name">Delete</button>
+                                    }
                                   </div>
                                 </div>
                                 <p class="challenge-prompt">{{ challenge.description }}</p>
@@ -183,9 +189,10 @@
                       }
 
                       <!-- The expected flag is sent only to the API when the organizer publishes this puzzle. -->
-                      <section class="challenge-create" [attr.aria-label]="'Add puzzle to ' + ctf.name">
-                        <h4>Add a puzzle</h4>
-                        <form (ngSubmit)="createChallenge(ctf.id, puzzleFile.files?.[0])" #puzzleForm="ngForm">
+                      @if (canManageCtfs()) {
+                        <section class="challenge-create" [attr.aria-label]="'Add puzzle to ' + ctf.name">
+                          <h4>Add a puzzle</h4>
+                          <form (ngSubmit)="createChallenge(ctf.id, puzzleFile.files?.[0])" #puzzleForm="ngForm">
                           <label [for]="'puzzle-name-' + ctf.id">Puzzle name</label>
                           <input [id]="'puzzle-name-' + ctf.id" [name]="'puzzle-name-' + ctf.id" type="text" maxlength="100" [(ngModel)]="challengeNames[ctf.id]" required />
 
@@ -209,8 +216,9 @@
                             {{ creatingChallengeCtfId() === ctf.id ? 'Publishing...' : 'Publish puzzle' }}
                             <span aria-hidden="true">&#8594;</span>
                           </button>
-                        </form>
-                      </section>
+                          </form>
+                        </section>
+                      }
                     </article>
                   }
                 </div>
@@ -261,6 +269,7 @@
           <span class="demo-dot" aria-hidden="true"></span>
           <p>TRAINING CREDENTIALS<br /><strong>demo@example.com</strong> / <strong>Password123!</strong></p>
         </div>
+        <p class="register-prompt">New here? <a href="/register">Create an account</a></p>
       }
     </div>
   </section>

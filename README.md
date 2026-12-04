@@ -12,7 +12,7 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
-## Login demo
+## Accounts and login
 
 Start the authentication API in a separate terminal:
 
@@ -20,21 +20,27 @@ Start the authentication API in a separate terminal:
 dotnet run --project backend/AuthApi/AuthApi.csproj --urls http://localhost:5000
 ```
 
-Then start Angular with `npm start` and open `http://localhost:4200/`.
-Use `demo@example.com` with password `Password123!` to sign in.
+Then start Angular with `npm start` and open `http://localhost:4200/`. Create
+an account from the sign-in page, or use `demo@example.com` with password
+`Password123!` to sign in.
 
-The API currently has one in-memory demo user. It is for local development and
-does not provide account registration or persistent user storage.
+Accounts are stored in the local SQLite database (`ctf.db`) and the API applies
+its EF Core migrations at startup. The demo account is seeded automatically.
+Signed-in users can open their account details from the Account button, available
+alongside the Leaderboard button on the workspace, leaderboard, and account pages.
+Public signups are Players. Admins can create Instructor and Admin accounts from
+the account page.
 
 ## CTF management
 
-After signing in, create CTF events and upload challenge files from the CTF
-library. Each puzzle has a prompt, point value, optional downloadable file, and
-private expected flag. Players submit flags in the event library; the API checks
-them and records solved state per user. Puzzle files are limited to 25 MB and
-stored under `App_Data/uploads` relative to the API content root. Event and
-solved-state records are kept in memory and reset when the API restarts; files
-remain on disk.
+Instructors and Admins can create CTF events and upload challenge files from the
+CTF library. Players can view events and submit flags, but cannot create or edit
+CTFs. Each puzzle has a prompt, point value, optional downloadable file, and
+private expected flag. The API checks submissions and records solved state per
+user. Puzzle files are limited to 25 MB and stored under `App_Data/uploads`
+relative to the API content root. CTF and challenge definitions are kept in
+memory and reset when the API restarts, but submissions and awarded solve points
+are stored in SQLite and appear on the leaderboard. Uploaded files remain on disk.
 
 ## Code scaffolding
 
@@ -66,6 +72,12 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 
 ```bash
 ng test
+```
+
+The backend account-management integration tests use xUnit and an isolated in-memory SQLite database:
+
+```powershell
+dotnet test backend\AuthApi.Tests\AuthApi.Tests.csproj
 ```
 
 ## Running end-to-end tests

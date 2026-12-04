@@ -1,0 +1,21 @@
+The Binary Transmission
+
+Description
+
+A mysterious machine transmitted a message using nothing but zeros and ones.
+
+An analyst believes the message contains a hidden flag.
+
+Ciphertext
+text
+01100110 01101100 01100001 01100111
+01111011 01100010 01101001 01101110
+01100001 01110010 01111001 01011111
+01101001 01110011 01011111 01100110
+01110101 01101110 01111101
+
+Objective
+
+Convert the binary sequence into readable ASCII text.
+
+Flag format: flag{...}

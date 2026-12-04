@@ -1,6 +1,6 @@
 using AuthApi.Endpoints;
-using AuthApi.Models;
 using AuthApi.Data;
+using AuthApi.Models.Entities;
 using AuthApi.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 const string angularPolicy = "AngularDevelopmentClient";
 const string cookieScheme = CookieAuthenticationDefaults.AuthenticationScheme;
 const string demoPassword = "Password123!";
+const string demoEmail = "demo@example.com";
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options => options.AddPolicy(angularPolicy, policy =>
@@ -37,14 +38,14 @@ builder.Services
             return Task.CompletedTask;
         };
     });
-builder.Services.AddAuthorization();
-var demoUser = new DemoUser("1", "demo@example.com", "Demo User");
-demoUser.PasswordHash = new PasswordHasher<DemoUser>()
-    .HashPassword(demoUser, demoPassword);
-builder.Services.AddSingleton(demoUser);
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("CtfManagers", policy => policy.RequireRole("instructor", "admin"));
+});
 builder.Services.AddSingleton<CtfStore>();
-builder.Services.AddSingleton<ILeaderboardRepository, DemoLeaderboardRepository>();
-builder.Services.AddSingleton<Leaderboard>();
+builder.Services.AddScoped<CtfScoreService>();
+builder.Services.AddScoped<ILeaderboardRepository, DatabaseLeaderboardRepository>();
+builder.Services.AddScoped<Leaderboard>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite("Data Source=ctf.db").UseSnakeCaseNamingConvention());
 
@@ -53,8 +54,28 @@ app.UseCors(angularPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
 
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+    if (!await db.Users.AnyAsync(user => user.Email == demoEmail))
+    {
+        var demoUser = new User
+        {
+            Username = "Demo User",
+            Email = demoEmail,
+            Role = "admin",
+        };
+        demoUser.PasswordHash = new PasswordHasher<User>().HashPassword(demoUser, demoPassword);
+        db.Users.Add(demoUser);
+        await db.SaveChangesAsync();
+    }
+}
+
 app.MapAuthEndpoints();
 app.MapCtfEndpoints();
 app.MapLeaderboardEndpoints();
 
 app.Run();
+
+public partial class Program { }

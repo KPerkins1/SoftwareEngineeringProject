@@ -1,0 +1,21 @@
+The Caesar Protocol
+
+Description
+
+An intercepted message was discovered in an old communication terminal.
+
+The sender used an ancient encryption technique.
+
+The only clue left behind was:
+
+"Julius would know what to do."
+
+Ciphertext
+text
+iodj{fdhvdu_flskhu_lv ixq}
+
+Objective
+
+Decrypt the message and recover the flag.
+
+Flag format: flag{...}
