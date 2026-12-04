@@ -1,3 +1,6 @@
+using AuthApi.Data;
+using Microsoft.EntityFrameworkCore;
+
 namespace AuthApi.Services;
 
 public sealed record LeaderboardScore(
@@ -19,42 +22,30 @@ public interface ILeaderboardRepository
         CancellationToken cancellationToken = default);
 }
 
-public sealed class DemoLeaderboardRepository : ILeaderboardRepository
+public sealed class DatabaseLeaderboardRepository(ApplicationDbContext db) : ILeaderboardRepository
 {
-    internal static readonly IReadOnlyList<LeaderboardScore> DemoScores =
-    [
-        new("demo-1", "Evan", 2450, 12),
-        new("demo-2", "Kaitlynn", 2100, 10),
-        new("demo-3", "Gertrude", 1850, 9),
-        new("demo-4", "Thomas", 1425, 7),
-        new("demo-5", "Nathan", 900, 5)
-    ];
-
-    public Task<IReadOnlyList<LeaderboardScore>> GetScoresAsync(
+    public async Task<IReadOnlyList<LeaderboardScore>> GetScoresAsync(
         CancellationToken cancellationToken = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult(DemoScores);
+        return await db.Users
+            .AsNoTracking()
+            .Where(user => user.Role == "player")
+            .Select(user => new LeaderboardScore(
+                user.Id.ToString().ToLower(),
+                user.Username,
+                user.Solves.Sum(solve => (int?)solve.PointsAwarded) ?? 0,
+                user.Solves.Select(solve => solve.ChallengeId).Distinct().Count()))
+            .ToListAsync(cancellationToken);
     }
 }
 
 public sealed class Leaderboard(ILeaderboardRepository repository)
 {
-    public Leaderboard() : this(new DemoLeaderboardRepository())
-    {
-    }
-
     public async Task<IReadOnlyList<LeaderboardEntry>> GetEntriesAsync(
         CancellationToken cancellationToken = default)
     {
         var scores = await repository.GetScoresAsync(cancellationToken);
         return Rank(scores);
-    }
-
-    public IReadOnlyList<LeaderboardEntry> GetEntries(
-        IEnumerable<LeaderboardScore>? scores = null)
-    {
-        return Rank(scores ?? DemoLeaderboardRepository.DemoScores);
     }
 
     private static IReadOnlyList<LeaderboardEntry> Rank(

@@ -38,8 +38,9 @@ CTF library. Players can view events and submit flags, but cannot create or edit
 CTFs. Each puzzle has a prompt, point value, optional downloadable file, and
 private expected flag. The API checks submissions and records solved state per
 user. Puzzle files are limited to 25 MB and stored under `App_Data/uploads`
-relative to the API content root. Event and solved-state records are kept in
-memory and reset when the API restarts; files remain on disk.
+relative to the API content root. CTF and challenge definitions are kept in
+memory and reset when the API restarts, but submissions and awarded solve points
+are stored in SQLite and appear on the leaderboard. Uploaded files remain on disk.
 
 ## Code scaffolding
 
