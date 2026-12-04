@@ -72,4 +72,18 @@ describe('Register', () => {
       .toContain('An account with that email already exists.');
     http.verify();
   });
+
+  it('disables submission while required registration fields are empty', async () => {
+    const fixture = TestBed.createComponent(Register);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const submit = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.register-submit');
+    expect(submit?.disabled).toBe(true);
+
+    http.expectNone('http://localhost:5000/api/auth/register');
+    http.verify();
+  });
 });

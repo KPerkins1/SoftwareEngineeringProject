@@ -74,6 +74,12 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 ng test
 ```
 
+The backend account-management integration tests use xUnit and an isolated in-memory SQLite database:
+
+```powershell
+dotnet test backend\AuthApi.Tests\AuthApi.Tests.csproj
+```
+
 ## Running end-to-end tests
 
 For end-to-end (e2e) testing, run:

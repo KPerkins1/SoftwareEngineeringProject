@@ -87,6 +87,32 @@ describe('Account', () => {
     http.verify();
   });
 
+  it('does not show elevated-account tools to an instructor', async () => {
+    await TestBed.configureTestingModule({
+      imports: [Account],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: '', children: [] }]),
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(Account);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('http://localhost:5000/api/auth/me').flush({
+      id: 'instructor-id',
+      email: 'instructor@example.com',
+      name: 'Instructor One',
+      role: 'instructor',
+      createdAt: '2026-12-01T00:00:00Z',
+    });
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.admin-account-panel')).toBeNull();
+    http.verify();
+  });
+
   it('allows admins to create instructor and admin accounts', async () => {
     await TestBed.configureTestingModule({
       imports: [Account],

@@ -77,3 +77,5 @@ app.MapCtfEndpoints();
 app.MapLeaderboardEndpoints();
 
 app.Run();
+
+public partial class Program { }
