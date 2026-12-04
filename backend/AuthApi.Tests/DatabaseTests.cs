@@ -1,6 +1,5 @@
 using AuthApi.Data;
 using AuthApi.Models.Entities;
-using AuthApi.Models.Entities;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -44,7 +43,7 @@ public class DatabaseTests : IDisposable
         };
 
         // Act
-        _context.Users.Add(user); // **BAD LINE**
+        _context.Users.Add(user);
         _context.SaveChanges();
         _context.ChangeTracker.Clear();
 
