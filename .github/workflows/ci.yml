@@ -28,5 +28,13 @@ jobs:
       - name: Run unit tests
         run: npm test -- --watch=false
 
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run backend account tests
+        run: dotnet test backend/AuthApi.Tests/AuthApi.Tests.csproj
+
       - name: Build production app
         run: npm run build
